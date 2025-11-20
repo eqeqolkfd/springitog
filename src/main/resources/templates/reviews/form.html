@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${review.id} != null ? 'Редактировать отзыв' : 'Добавить отзыв'"></title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height:100vh;
+            padding:20px;
+        }
+        .container {
+            max-width:760px;
+            margin:0 auto;
+            background:white;
+            border-radius:12px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.2);
+            padding:40px;
+        }
+        header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+            padding-bottom:15px;
+            border-bottom:2px solid #eee;
+        }
+        h1 { font-size:26px; color:#333; }
+        .form-group { margin-bottom:20px; }
+        label {
+            display:block;
+            margin-bottom:6px;
+            font-weight:600;
+            color:#333;
+        }
+        select, input, textarea {
+            width:100%;
+            padding:12px;
+            border:2px solid #e0e0e0;
+            border-radius:10px;
+            font-size:15px;
+            transition:border-color 0.3s;
+            font-family:inherit;
+        }
+        textarea { min-height:120px; resize:vertical; }
+        select:focus, input:focus, textarea:focus {
+            outline:none;
+            border-color:#667eea;
+        }
+        .form-actions {
+            display:flex;
+            gap:15px;
+            margin-top:30px;
+        }
+        .btn {
+            flex:1;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            font-size:15px;
+            font-weight:600;
+            cursor:pointer;
+            transition:transform 0.2s, box-shadow 0.2s;
+            text-align:center;
+        }
+        .btn:hover {
+            transform:translateY(-2px);
+            box-shadow:0 5px 15px rgba(0,0,0,0.15);
+        }
+        .btn-primary {
+            background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color:white;
+        }
+        .btn-secondary { background:#6c757d; color:white; }
+        .error {
+            color:#e74c3c;
+            font-size:12px;
+            margin-top:4px;
+            display:block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1 th:text="${review.id} != null ? 'Редактировать отзыв' : 'Добавить отзыв'"></h1>
+        <a th:href="@{/reviews}" style="color:#667eea; text-decoration:none;">← Назад</a>
+    </header>
+
+    <form th:action="${review.id} != null ? @{/reviews/{id}(id=${review.id})} : @{/reviews}"
+          th:object="${review}"
+          method="post">
+
+        <div class="form-group">
+            <label for="product">Продукт *</label>
+            <select id="product" th:field="*{product.id}">
+                <option value="">Выберите продукт</option>
+                <option th:each="product : ${products}"
+                        th:value="${product.id}"
+                        th:text="${product.name}">
+                </option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('product')}" th:errors="*{product}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="customer">Клиент *</label>
+            <select id="customer" th:field="*{customer.id}">
+                <option value="">Выберите клиента</option>
+                <option th:each="customer : ${customers}"
+                        th:value="${customer.id}"
+                        th:text="${customer.firstName + ' ' + customer.lastName}">
+                </option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('customer')}" th:errors="*{customer}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="rating">Оценка (1-5) *</label>
+            <input type="number" id="rating" min="1" max="5" th:field="*{rating}">
+            <span class="error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" th:field="*{comment}" placeholder="Опишите впечатления клиента"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="reviewDate">Дата отзыва</label>
+            <input type="datetime-local" id="reviewDate"
+                   th:field="*{reviewDate}"
+                   th:value="${review.reviewDate != null ? #temporals.format(review.reviewDate, 'yyyy-MM-dd''T''HH:mm') : ''}">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a th:href="@{/reviews}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
+

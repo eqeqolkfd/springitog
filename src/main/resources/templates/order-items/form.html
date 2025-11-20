@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${orderItem.id} != null ? 'Редактировать позицию заказа' : 'Добавить позицию заказа'"></title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height:100vh;
+            padding:20px;
+        }
+        .container {
+            max-width:700px;
+            margin:0 auto;
+            background:white;
+            border-radius:12px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.2);
+            padding:40px;
+        }
+        header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+            padding-bottom:15px;
+            border-bottom:2px solid #eee;
+        }
+        h1 { font-size:26px; color:#333; }
+        .form-group { margin-bottom:20px; }
+        label {
+            display:block;
+            margin-bottom:6px;
+            font-weight:600;
+            color:#333;
+        }
+        select, input {
+            width:100%;
+            padding:12px;
+            border:2px solid #e0e0e0;
+            border-radius:10px;
+            font-size:15px;
+            transition:border-color 0.3s;
+        }
+        select:focus, input:focus {
+            outline:none;
+            border-color:#667eea;
+        }
+        .form-actions {
+            display:flex;
+            gap:15px;
+            margin-top:30px;
+        }
+        .btn {
+            flex:1;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            font-size:15px;
+            font-weight:600;
+            cursor:pointer;
+            transition:transform 0.2s, box-shadow 0.2s;
+            text-align:center;
+        }
+        .btn:hover {
+            transform:translateY(-2px);
+            box-shadow:0 5px 15px rgba(0,0,0,0.15);
+        }
+        .btn-primary {
+            background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color:white;
+        }
+        .btn-secondary { background:#6c757d; color:white; }
+        .error {
+            color:#e74c3c;
+            font-size:12px;
+            margin-top:4px;
+            display:block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1 th:text="${orderItem.id} != null ? 'Редактировать позицию' : 'Добавить позицию'"></h1>
+        <a th:href="@{/order-items}" style="color:#667eea; text-decoration:none;">← Назад</a>
+    </header>
+
+    <form th:action="${orderItem.id} != null ? @{/order-items/{id}(id=${orderItem.id})} : @{/order-items}"
+          th:object="${orderItem}"
+          method="post">
+
+        <div class="form-group">
+            <label for="order">Заказ *</label>
+            <select id="order" th:field="*{order.id}">
+                <option value="">Выберите заказ</option>
+                <option th:each="order : ${orders}"
+                        th:value="${order.id}"
+                        th:text="'#' + ${order.id} + ' — ' + ${order.customer != null ? order.customer.firstName + ' ' + order.customer.lastName : 'Без клиента'}">
+                </option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('order')}" th:errors="*{order}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="product">Продукт *</label>
+            <select id="product" th:field="*{product.id}">
+                <option value="">Выберите продукт</option>
+                <option th:each="product : ${products}"
+                        th:value="${product.id}"
+                        th:text="${product.name}">
+                </option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('product')}" th:errors="*{product}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Количество *</label>
+            <input type="number" id="quantity" min="1" th:field="*{quantity}">
+            <span class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="subtotal">Подытог</label>
+            <input type="number" step="0.01" min="0" id="subtotal" th:field="*{subtotal}">
+            <span class="error" th:if="${#fields.hasErrors('subtotal')}" th:errors="*{subtotal}"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a th:href="@{/order-items}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
+

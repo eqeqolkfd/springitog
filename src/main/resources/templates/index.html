@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Магазин сладостей</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 60px 40px;
+            text-align: center;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 60px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        h1 {
+            color: #333;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 20px;
+            margin-bottom: 40px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-info span {
+            color: #666;
+        }
+        .user-info a, .user-info form {
+            display: inline-block;
+        }
+        .user-info button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .user-info button:hover {
+            background: #c0392b;
+        }
+        .user-info a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+        .user-info a:hover {
+            background: #f0f0f0;
+        }
+        .nav-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .nav-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        .nav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        .nav-card h2 {
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .nav-card p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .welcome-section {
+            margin-bottom: 40px;
+        }
+        .welcome-text {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="flex: 1;"></div>
+            <div class="user-info" sec:authorize="isAuthenticated()">
+                <span>Привет, <strong sec:authentication="name"></strong>!</span>
+                <span sec:authorize="hasRole('ADMIN')">[Администратор]</span>
+                <span sec:authorize="hasRole('MANAGER')">[Менеджер]</span>
+                <span sec:authorize="hasRole('USER')">[Покупатель]</span>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit">Выйти</button>
+                </form>
+            </div>
+        </header>
+
+        <div class="welcome-section">
+            <h1>Магазин сладостей</h1>
+            <p class="subtitle">Добро пожаловать в наш магазин!</p>
+            <p class="welcome-text">
+                Мы предлагаем широкий ассортимент вкусных сладостей на любой вкус.
+                Выберите интересующий вас раздел ниже.
+            </p>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/catalog}" 
+               class="nav-card"
+               sec:authorize="hasAnyRole('USER', 'MANAGER', 'ADMIN')">
+                <h2>Каталог продуктов</h2>
+                <p>Просмотр всех доступных продуктов</p>
+            </a>
+            
+            <a th:href="@{/products}" 
+               class="nav-card"
+               sec:authorize="hasRole('MANAGER')">
+                <h2>Управление продуктами</h2>
+                <p>Добавление, редактирование и удаление продуктов</p>
+            </a>
+            
+            <a th:href="@{/categories}" 
+               class="nav-card"
+               sec:authorize="hasRole('MANAGER')">
+                <h2>Управление категориями</h2>
+                <p>Создание и управление категориями товаров</p>
+            </a>
+            
+            <a th:href="@{/orders}" 
+               class="nav-card"
+               sec:authorize="hasRole('ADMIN')">
+                <h2>Управление заказами</h2>
+                <p>Просмотр и управление заказами</p>
+            </a>
+
+            <a th:href="@{/my/orders}"
+               class="nav-card"
+               sec:authorize="hasRole('USER')">
+                <h2>Мои заказы</h2>
+                <p>Оформление и отслеживание личных заказов</p>
+            </a>
+
+            <a th:href="@{/customers}"
+               class="nav-card"
+               sec:authorize="hasRole('MANAGER')">
+                <h2>Клиенты</h2>
+                <p>Создание и сопровождение покупателей</p>
+            </a>
+
+            <a th:href="@{/order-items}"
+               class="nav-card"
+               sec:authorize="hasRole('MANAGER')">
+                <h2>Позиции заказов</h2>
+                <p>Управление составом и количеством товаров в заказах</p>
+            </a>
+
+            <a th:href="@{/payments}"
+               class="nav-card"
+               sec:authorize="hasRole('MANAGER')">
+                <h2>Платежи</h2>
+                <p>Отслеживание поступлений и статусов оплат</p>
+            </a>
+
+            <a th:href="@{/reviews}"
+               class="nav-card"
+               sec:authorize="hasRole('MANAGER')">
+                <h2>Отзывы</h2>
+                <p>Модерация впечатлений покупателей о сладостях</p>
+            </a>
+            
+            <a th:href="@{/users}" 
+               class="nav-card"
+               sec:authorize="hasRole('ADMIN')">
+                <h2>Управление пользователями</h2>
+                <p>Просмотр списка всех зарегистрированных пользователей</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

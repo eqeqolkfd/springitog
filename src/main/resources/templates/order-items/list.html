@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Позиции заказов</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        h1 { color: #333; font-size: 32px; }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .user-info a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+        .user-info a:hover { background: #f0f0f0; }
+        .user-info button {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .filters {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .filters form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .actions-bar {
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+        tbody tr:hover { background: #f8f9fa; }
+        .action-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .action-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .action-links button {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Позиции заказов</h1>
+        <div class="user-info">
+            <a th:href="@{/}" sec:authorize="isAuthenticated()">Главная</a>
+            <a th:href="@{/products}" sec:authorize="hasRole('MANAGER')">Продукты</a>
+            <a th:href="@{/categories}" sec:authorize="hasRole('MANAGER')">Категории</a>
+            <a th:href="@{/orders}" sec:authorize="hasRole('ADMIN')">Заказы</a>
+            <a th:href="@{/customers}" sec:authorize="hasRole('MANAGER')">Клиенты</a>
+            <a th:href="@{/payments}" sec:authorize="hasRole('MANAGER')">Платежи</a>
+            <a th:href="@{/reviews}" sec:authorize="hasRole('MANAGER')">Отзывы</a>
+            <a th:href="@{/users}" sec:authorize="hasRole('ADMIN')">Пользователи</a>
+            <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+                <button type="submit">Выйти</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${success}" class="alert success" th:text="${success}"></div>
+
+    <div class="filters">
+        <form th:action="@{/order-items}" method="get">
+            <div>
+                <label>Фильтр по заказу</label>
+                <select name="orderId">
+                    <option value="">Все заказы</option>
+                    <option th:each="order : ${orders}"
+                            th:value="${order.id}"
+                            th:selected="${selectedOrderId == order.id}"
+                            th:text="'#' + ${order.id} + ' — ' + ${order.customer != null ? order.customer.firstName + ' ' + order.customer.lastName : 'Без клиента'}">
+                    </option>
+                </select>
+            </div>
+            <div>
+                <label>Фильтр по продукту</label>
+                <select name="productId">
+                    <option value="">Все продукты</option>
+                    <option th:each="product : ${products}"
+                            th:value="${product.id}"
+                            th:selected="${selectedProductId == product.id}"
+                            th:text="${product.name}">
+                    </option>
+                </select>
+            </div>
+            <div style="display:flex; gap:10px; align-items:flex-end;">
+                <button type="submit" class="btn btn-primary">Применить</button>
+                <a th:href="@{/order-items}" class="btn btn-secondary">Сбросить</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="actions-bar">
+        <a th:href="@{/order-items/new}" class="btn btn-success">+ Добавить позицию</a>
+        <span th:text="'Найдено: ' + ${orderItems != null ? orderItems.size() : 0}"></span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Заказ</th>
+                <th>Продукт</th>
+                <th>Количество</th>
+                <th>Подытог</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${orderItems == null || orderItems.isEmpty()}">
+                <td colspan="6" style="text-align:center; padding:40px;">Данные не найдены</td>
+            </tr>
+            <tr th:each="item : ${orderItems}">
+                <td th:text="${item.id}"></td>
+                <td th:text="${item.order != null ? '#' + item.order.id : '-'}"></td>
+                <td th:text="${item.product != null ? item.product.name : '-'}"></td>
+                <td th:text="${item.quantity}"></td>
+                <td th:text="${item.subtotal != null ? #numbers.formatDecimal(item.subtotal, 0, 'COMMA', 2, 'POINT') + ' ₽' : '-'}"></td>
+                <td>
+                    <div class="action-links">
+                        <a th:href="@{/order-items/{id}/edit(id=${item.id})}">Редактировать</a>
+                        <form th:action="@{/order-items/{id}/delete(id=${item.id})}" method="post"
+                              onsubmit="return confirm('Удалить позицию?')" style="display:inline;">
+                            <button type="submit">Удалить</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+

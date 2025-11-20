@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${payment.id} != null ? 'Редактировать платеж' : 'Добавить платеж'"></title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height:100vh;
+            padding:20px;
+        }
+        .container {
+            max-width:720px;
+            margin:0 auto;
+            background:white;
+            border-radius:12px;
+            box-shadow:0 10px 40px rgba(0,0,0,0.2);
+            padding:40px;
+        }
+        header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+            padding-bottom:15px;
+            border-bottom:2px solid #eee;
+        }
+        h1 { font-size:26px; color:#333; }
+        .form-group { margin-bottom:20px; }
+        label {
+            display:block;
+            margin-bottom:6px;
+            font-weight:600;
+            color:#333;
+        }
+        select, input {
+            width:100%;
+            padding:12px;
+            border:2px solid #e0e0e0;
+            border-radius:10px;
+            font-size:15px;
+            transition:border-color 0.3s;
+        }
+        select:focus, input:focus {
+            outline:none;
+            border-color:#667eea;
+        }
+        .form-actions {
+            display:flex;
+            gap:15px;
+            margin-top:30px;
+        }
+        .btn {
+            flex:1;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            font-size:15px;
+            font-weight:600;
+            cursor:pointer;
+            transition:transform 0.2s, box-shadow 0.2s;
+            text-align:center;
+        }
+        .btn:hover {
+            transform:translateY(-2px);
+            box-shadow:0 5px 15px rgba(0,0,0,0.15);
+        }
+        .btn-primary {
+            background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color:white;
+        }
+        .btn-secondary { background:#6c757d; color:white; }
+        .error {
+            color:#e74c3c;
+            font-size:12px;
+            margin-top:4px;
+            display:block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1 th:text="${payment.id} != null ? 'Редактировать платеж' : 'Добавить платеж'"></h1>
+        <a th:href="@{/payments}" style="color:#667eea; text-decoration:none;">← Назад</a>
+    </header>
+
+    <form th:action="${payment.id} != null ? @{/payments/{id}(id=${payment.id})} : @{/payments}"
+          th:object="${payment}"
+          method="post">
+
+        <div class="form-group">
+            <label for="order">Заказ *</label>
+            <select id="order" th:field="*{order.id}">
+                <option value="">Выберите заказ</option>
+                <option th:each="order : ${orders}"
+                        th:value="${order.id}"
+                        th:text="'#' + ${order.id} + ' — ' + ${order.customer != null ? order.customer.firstName + ' ' + order.customer.lastName : 'Без клиента'}">
+                </option>
+            </select>
+            <span class="error" th:if="${#fields.hasErrors('order')}" th:errors="*{order}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="amount">Сумма *</label>
+            <input type="number" id="amount" min="0" step="0.01" th:field="*{amount}">
+            <span class="error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="paymentMethod">Метод оплаты</label>
+            <input type="text" id="paymentMethod" th:field="*{paymentMethod}" placeholder="Например, Картой или Наличные">
+        </div>
+
+        <div class="form-group">
+            <label for="paymentDate">Дата платежа</label>
+            <input type="datetime-local" id="paymentDate"
+                   th:field="*{paymentDate}"
+                   th:value="${payment.paymentDate != null ? #temporals.format(payment.paymentDate, 'yyyy-MM-dd''T''HH:mm') : ''}">
+        </div>
+
+        <div class="form-group">
+            <label for="status">Статус</label>
+            <select id="status" th:field="*{status}">
+                <option value="">Выберите статус</option>
+                <option th:each="st : ${statuses}"
+                        th:value="${st}"
+                        th:text="${st}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a th:href="@{/payments}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
+

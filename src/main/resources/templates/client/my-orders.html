@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои заказы</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        h1 { font-size: 32px; color: #333; }
+        .user-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .user-info a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        .card {
+            background: #f8f9ff;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: inset 0 0 0 1px rgba(102, 126, 234, 0.1);
+        }
+        .card h2 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #e0e0f5;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea { min-height: 100px; resize: vertical; }
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        .alert {
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .alert.success { background: #d7f5e4; color: #1f8c4d; border: 1px solid #b9ebce; }
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .order-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #e8e9ff;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4c1d95;
+            background: #ede9fe;
+        }
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #666;
+            background: #fff;
+            border-radius: 12px;
+            border: 1px dashed #cfd2ff;
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+        .profile-hint {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 10px;
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px 15px;
+            border: 1px solid #f0f0ff;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Мои заказы</h1>
+            <p style="color:#666; margin-top:6px;">Выберите любимые сладости и оформите заказ прямо сейчас</p>
+        </div>
+        <div class="user-info" sec:authorize="isAuthenticated()">
+            <a th:href="@{/catalog}">Каталог</a>
+            <a th:href="@{/}">Главная</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn" style="width:auto; padding:8px 16px;">Выйти</button>
+            </form>
+        </div>
+    </header>
+
+    <div th:if="${success}" class="alert success" th:text="${success}"></div>
+
+    <div class="columns">
+        <div class="card">
+            <h2>Оформление заказа</h2>
+            <p class="profile-hint">
+                Заполните информацию для связи. Эти данные сохраняются и будут подставлены автоматически при следующем заказе.
+            </p>
+            <form th:action="@{/my/orders}" th:object="${orderForm}" method="post">
+                <div class="form-group">
+                    <label for="firstName">Имя *</label>
+                    <input id="firstName" type="text" th:field="*{firstName}">
+                    <span class="error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Фамилия *</label>
+                    <input id="lastName" type="text" th:field="*{lastName}">
+                    <span class="error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input id="email" type="email" th:field="*{email}">
+                    <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Телефон *</label>
+                    <input id="phone" type="text" th:field="*{phone}">
+                    <span class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="productId">Продукт *</label>
+                    <select id="productId" th:field="*{productId}">
+                        <option value="">Выберите сладость</option>
+                        <option th:each="product : ${products}"
+                                th:value="${product.id}"
+                                th:text="${product.name + ' — ' + #numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT') + ' ₽'}">
+                        </option>
+                    </select>
+                    <span class="error" th:if="${#fields.hasErrors('productId')}" th:errors="*{productId}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Количество *</label>
+                    <input id="quantity" type="number" min="1" th:field="*{quantity}">
+                    <span class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="comment">Комментарий к заказу</label>
+                    <textarea id="comment" th:field="*{comment}" placeholder="Например: доставить вечером или упаковать как подарок"></textarea>
+                </div>
+                <button type="submit" class="btn">Отправить заявку</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>История заказов</h2>
+            <div th:if="${orders == null || orders.isEmpty()}" class="empty">
+                У вас пока нет заказов. Попробуйте оформить первый — это быстро и вкусно!
+            </div>
+            <div class="orders-list" th:if="${orders != null && !orders.isEmpty()}">
+                <div class="order-card" th:each="order : ${orders}">
+                    <div class="order-header">
+                        <strong th:text="'Заказ #' + ${order.id}"></strong>
+                        <span class="order-status" th:text="${order.status ?: 'В обработке'}"></span>
+                    </div>
+                    <div style="color:#555; font-size:14px;">
+                        <p th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm') : 'Дата уточняется'}"></p>
+                        <p th:text="${order.totalAmount != null ? 'Сумма: ' + #numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 2, 'POINT') + ' ₽' : 'Сумма рассчитывается'}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

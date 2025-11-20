@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление пользователями</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        h1 {
+            color: #333;
+            font-size: 32px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-info a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+        .user-info a:hover {
+            background: #f0f0f0;
+        }
+        .user-info form {
+            display: inline;
+        }
+        .user-info button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .user-info button:hover {
+            background: #c0392b;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            color: #004085;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-admin {
+            background: #e74c3c;
+            color: white;
+        }
+        .badge-manager {
+            background: #f39c12;
+            color: white;
+        }
+        .badge-user {
+            background: #3498db;
+            color: white;
+        }
+        .badge-enabled {
+            background: #28a745;
+            color: white;
+        }
+        .badge-disabled {
+            background: #6c757d;
+            color: white;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .empty-state h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Управление пользователями</h1>
+            <div class="user-info">
+                <a th:href="@{/}" sec:authorize="isAuthenticated()">Главная</a>
+                <a th:href="@{/catalog}" sec:authorize="hasAnyRole('USER','MANAGER','ADMIN')">Каталог</a>
+                <a th:href="@{/orders}" sec:authorize="hasRole('ADMIN')">Заказы</a>
+                <span sec:authorize="isAuthenticated()">
+                    <strong sec:authentication="name"></strong>
+                </span>
+                <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+                    <button type="submit">Выйти</button>
+                </form>
+            </div>
+        </header>
+
+        <div class="info-box">
+            ⚙️ Эта страница доступна только администраторам. Здесь вы можете просматривать список всех зарегистрированных пользователей системы.
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя пользователя</th>
+                        <th>Email</th>
+                        <th>Роль</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${users.isEmpty()}">
+                        <td colspan="5" class="empty-state">
+                            <h2>Нет пользователей</h2>
+                            <p>Пользователи будут отображаться здесь после регистрации</p>
+                        </td>
+                    </tr>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}"></td>
+                        <td th:text="${user.username}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td>
+                            <span class="badge badge-admin" th:if="${user.role == T(com.example.demo.model.Role).ADMIN}">Администратор</span>
+                            <span class="badge badge-manager" th:if="${user.role == T(com.example.demo.model.Role).MANAGER}">Менеджер</span>
+                            <span class="badge badge-user" th:if="${user.role == T(com.example.demo.model.Role).USER}">Пользователь</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-enabled" th:if="${user.enabled}">Активен</span>
+                            <span class="badge badge-disabled" th:if="${!user.enabled}">Отключен</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
